@@ -42,13 +42,40 @@
                 <h3>Deskripsi</h3>
                 <p>{!! nl2br(e($product->description ?: 'Belum ada deskripsi untuk produk ini.')) !!}</p>
 
-                <div style="margin-top:24px;">
-                    @if ($product->stock > 0)
-                        <a href="{{ route('login') }}" class="btn btn-primary">Beli Sekarang →</a>
-                    @else
-                        <span class="btn btn-outline" style="opacity:.6;pointer-events:none;">Stok Habis</span>
-                    @endif
-                </div>
+                {{-- ====== BAGIAN YANG DIUBAH: tombol checkout ====== --}}
+             <div style="margin-top:24px;">
+
+    @if (session('error'))
+        <p style="color:#c0392b;margin-bottom:12px;">{{ session('error') }}</p>
+    @endif
+
+    @if ($product->stock <= 0)
+        <span class="btn btn-outline" style="opacity:.6;pointer-events:none;">Stok Habis</span>
+    @else
+        @auth
+            @if (auth()->user()->role === 'buyer')
+                <form method="POST" action="{{ route('checkout.store', $product) }}"
+                      style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    @csrf
+                    <input type="number" name="quantity"
+                           value="{{ old('quantity', 1) }}"
+                           min="1" max="{{ $product->stock }}"
+                           style="width:80px;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;">
+                    <button type="submit" class="btn btn-primary">Beli Sekarang →</button>
+                </form>
+                @error('quantity')
+                    <p style="color:#c0392b;margin-top:8px;">{{ $message }}</p>
+                @enderror
+            @else
+                <p style="color:#6b7280;">Akun admin tidak dapat membeli. Masuk sebagai pembeli untuk checkout.</p>
+            @endif
+        @else
+            <a href="{{ route('buyer.login') }}" class="btn btn-primary">Masuk untuk Membeli →</a>
+        @endauth
+    @endif
+
+</div>
+                {{-- ====== AKHIR BAGIAN YANG DIUBAH ====== --}}
             </div>
         </div>
 

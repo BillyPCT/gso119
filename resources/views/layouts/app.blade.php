@@ -834,14 +834,23 @@
                     </a>
                 </li>
 
-                @guest
-                    <li>
-                        <a href="{{ route('login') }}"
-                           class="{{ request()->routeIs('login') ? 'active' : '' }}">
-                            Masuk
-                        </a>
-                    </li>
-                @endguest
+               @guest
+    <a href="{{ route('buyer.login') }}">Masuk</a>
+    <a href="{{ route('buyer.register') }}">Daftar</a>
+@endguest
+
+@auth
+    @if(auth()->user()->role === 'admin')
+        <a href="{{ route('dashboard') }}">Dashboard</a>
+    @else
+        <a href="{{ route('orders.index') }}">Riwayat Transaksi</a>
+    @endif
+
+    <form method="POST" action="{{ route('logout') }}" style="display:inline">
+        @csrf
+        <button type="submit">Logout ({{ auth()->user()->name }})</button>
+    </form>
+@endauth
             </ul>
 
             <div class="nav-actions">
