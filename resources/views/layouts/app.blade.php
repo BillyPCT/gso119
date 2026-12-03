@@ -166,6 +166,45 @@
             cursor: pointer;
         }
 
+        /* LOGOUT & USER DI NAVBAR */
+
+        .nav-links li {
+            list-style: none;
+        }
+
+        .nav-logout-form {
+            display: inline;
+            margin: 0;
+        }
+
+        .nav-logout {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            transition: .25s;
+        }
+
+        .nav-logout:hover {
+            color: #b91c1c;
+        }
+
+        .nav-user {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 14px;
+            border-radius: 12px;
+            background: var(--green-light);
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
         /* GENERAL */
 
         .container {
@@ -667,6 +706,17 @@
                 padding: 12px 5px;
             }
 
+            .nav-logout-form {
+                display: block;
+            }
+
+            .nav-logout {
+                display: block;
+                width: 100%;
+                text-align: left;
+                padding: 12px 5px;
+            }
+
             .nav-actions {
                 margin-left: auto;
             }
@@ -725,6 +775,11 @@
 
             .nav-actions .btn {
                 padding: 9px 10px;
+            }
+
+            .nav-user {
+                padding: 8px 10px;
+                font-size: 11px;
             }
 
             .nav-clock strong {
@@ -828,29 +883,39 @@
                     </a>
                 </li>
 
-                <li>
-                    <a href="{{ route('home') }}#produk">
-                        Produk
-                    </a>
-                </li>
+               <li>
+    <a href="{{ route('products.index') }}"
+       class="{{ request()->routeIs('products.*') ? 'active' : '' }}">
+        Produk
+    </a>
+</li>
 
-               @guest
-    <a href="{{ route('buyer.login') }}">Masuk</a>
-    <a href="{{ route('buyer.register') }}">Daftar</a>
-@endguest
+                @guest
+                    <li>
+                        <a href="{{ route('buyer.login') }}"
+                           class="{{ request()->routeIs('buyer.login') ? 'active' : '' }}">
+                            Masuk
+                        </a>
+                    </li>
+                @endguest
 
-@auth
-    @if(auth()->user()->role === 'admin')
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-    @else
-        <a href="{{ route('orders.index') }}">Riwayat Transaksi</a>
-    @endif
+                @auth
+                    @if (auth()->user()->role === 'buyer')
+                        <li>
+                            <a href="{{ route('orders.index') }}"
+                               class="{{ request()->routeIs('orders.*') ? 'active' : '' }}">
+                                Riwayat Transaksi
+                            </a>
+                        </li>
+                    @endif
 
-    <form method="POST" action="{{ route('logout') }}" style="display:inline">
-        @csrf
-        <button type="submit">Logout ({{ auth()->user()->name }})</button>
-    </form>
-@endauth
+                    <li>
+                        <form method="get" action="{{ route('logout') }}" class="nav-logout-form">
+                            @csrf
+                            <button type="submit" class="nav-logout">Logout</button>
+                        </form>
+                    </li>
+                @endauth
             </ul>
 
             <div class="nav-actions">
@@ -862,14 +927,22 @@
                 </div>
 
                 @guest
-                    <a href="{{ route('register') }}" class="btn btn-primary">
+                    <a href="{{ route('buyer.register') }}" class="btn btn-primary">
                         Daftar →
                     </a>
-                @else
-                    <a href="{{ route('dashboard') }}" class="btn btn-primary">
-                        Dashboard →
-                    </a>
                 @endguest
+
+                @auth
+                    @if (auth()->user()->role === 'admin')
+                        <a href="{{ route('dashboard') }}" class="btn btn-primary">
+                            Dashboard →
+                        </a>
+                    @else
+                        <span class="nav-user" title="{{ auth()->user()->email }}">
+                            👤 {{ \Illuminate\Support\Str::limit(auth()->user()->name, 14) }}
+                        </span>
+                    @endif
+                @endauth
             </div>
 
         </div>
@@ -913,63 +986,6 @@
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             button.textContent = show ? 'Sembunyikan' : 'Lihat';
-        }
-
-        // Pesan validasi pada halaman login dan register
-        function showFormMessage(message, isError = false) {
-            const element = document.getElementById('formMessage');
-
-            if (!element) return;
-
-            element.textContent = message;
-            element.classList.toggle('error', isError);
-            element.classList.add('show');
-        }
-
-        // Validasi tampilan login.
-        // Hubungkan ke autentikasi Laravel untuk login sungguhan.
-        function handleLogin(event) {
-            event.preventDefault();
-
-            const form = event.currentTarget;
-
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
-
-            showFormMessage(
-                'Form valid. Hubungkan form ini ke controller autentikasi Laravel untuk masuk.'
-            );
-        }
-
-        // Validasi tampilan register.
-        // Data belum disimpan ke database.
-        function handleRegister(event) {
-            event.preventDefault();
-
-            const name = document.getElementById('name').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmation = document.getElementById('password_confirmation').value;
-
-            if (name.length < 3) {
-                showFormMessage('Nama lengkap minimal 3 karakter.', true);
-                return;
-            }
-
-            if (password.length < 8) {
-                showFormMessage('Password minimal 8 karakter.', true);
-                return;
-            }
-
-            if (password !== confirmation) {
-                showFormMessage('Konfirmasi password tidak sama.', true);
-                return;
-            }
-
-            showFormMessage(
-                'Form valid. Hubungkan form ini ke controller register Laravel untuk menyimpan akun.'
-            );
         }
 
         // ================================

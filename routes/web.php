@@ -10,9 +10,15 @@ use App\Http\Controllers\BuyerAuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\MidtransController;
+use App\Http\Controllers\UserController;
 
+Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('dashboard.')->group(function () {
+    Route::resource('products', ProductController::class)->except('show');
+    Route::resource('users', UserController::class)->except('show');
+});
 
 Route::get('/', [LandingController::class, 'home'])->name('home');
+Route::get('/produk', [LandingController::class, 'products'])->name('products.index');
 Route::get('/produk/{product}', [LandingController::class, 'show'])->name('products.show');
 // Guest: hanya untuk pengguna yang belum login
 Route::middleware('guest')->group(function () {
@@ -60,7 +66,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('dashboard.
 });
 
 // logout dipakai admin & pembeli
-Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::get('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 Route::middleware('auth')->prefix('dashboard')->name('dashboard.')->group(function () {
     Route::resource('products', ProductController::class)->except('show');
+});
+Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->name('dashboard.')->group(function () {
+    Route::resource('products', ProductController::class)->except('show');
+    Route::resource('users', UserController::class)->except('show');
 });

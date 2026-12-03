@@ -782,7 +782,13 @@
                     Profil Saya
                 </a>
             </li>
-
+<li>
+    <a href="{{ route('dashboard.users.index') }}"
+       class="sidebar-link {{ request()->routeIs('dashboard.users.*') ? 'active' : '' }}">
+        <span class="nav-icon">👥</span>
+        Pengguna
+    </a>
+</li>
             <li>
                 <a href="{{ route('home') }}" class="sidebar-link">
                     <span class="nav-icon">⌂</span>
@@ -803,7 +809,7 @@
                 </div>
             </div>
 
-            <form action="{{ route('logout') }}" method="POST">
+            <form action="{{ route('logout') }}" method="get">
                 @csrf
 
                 <button type="submit" class="logout-btn">
